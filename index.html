@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koperasi Simpan Pinjam — Buku Besar Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F2ECD9;
+    --paper-dark: #E7DEC4;
+    --ink: #1F2A24;
+    --ink-soft: #4B564E;
+    --indigo: #23444C;
+    --indigo-deep: #16303660;
+    --gold: #AD7E27;
+    --gold-soft: #D9B872;
+    --sage: #4E7452;
+    --sage-soft: #E4EBDC;
+    --rust: #96412C;
+    --rust-soft: #F3E1D8;
+    --line: #C9BD9C;
+    --shadow: 0 10px 30px -12px rgba(31,42,36,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #FBF8EF 0%, transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ===== Header / Cover ===== */
+  .cover{
+    position:relative;
+    background:linear-gradient(160deg, var(--indigo) 0%, #1A3138 100%);
+    color:var(--paper);
+    border-radius:14px;
+    padding:36px 32px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .cover::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 28px);
+    pointer-events:none;
+  }
+  .cover-top{display:flex; justify-content:space-between; align-items:flex-start; gap:20px; position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.14em; text-transform:uppercase;
+    font-size:15px; color:var(--gold-soft); opacity:.9;
+  }
+  .cover h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(28px, 4vw, 40px);
+    margin:6px 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .cover p.sub{margin:0; color:#D8E2DE; font-size:14.5px; max-width:520px;}
+
+  .stamp{
+    width:92px; height:92px; border-radius:50%;
+    border:2.5px solid var(--gold-soft);
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-11deg);
+    flex-shrink:0;
+    position:relative;
+    font-family:'Fraunces', serif;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute; inset:6px;
+    border:1px dashed var(--gold-soft);
+    border-radius:50%;
+    opacity:.7;
+  }
+  .stamp-text{
+    font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--gold-soft); text-align:center; line-height:1.5;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  .role-switch{
+    margin-top:22px; display:flex; gap:8px; position:relative; flex-wrap:wrap;
+  }
+  .role-btn{
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.06);
+    color:var(--paper);
+    padding:8px 16px; border-radius:999px;
+    font-size:13px; cursor:pointer;
+    font-family:'IBM Plex Sans', sans-serif;
+    transition:all .15s ease;
+  }
+  .role-btn.active{background:var(--gold); color:#241a06; border-color:var(--gold); font-weight:600;}
+  .role-btn:hover:not(.active){background:rgba(255,255,255,0.14);}
+
+  /* Varian role-switch di atas latar terang (gerbang login), beda dari varian di dalam cover gelap */
+  #roleSwitchLogin{ justify-content:center; margin:6px 0 22px; }
+  #roleSwitchLogin .role-btn{
+    border:1px solid var(--line); background:#FBF8EF; color:var(--ink-soft);
+  }
+  #roleSwitchLogin .role-btn.active{background:var(--indigo); color:var(--paper); border-color:var(--indigo);}
+  #roleSwitchLogin .role-btn:hover:not(.active){background:var(--paper-dark); color:var(--ink);}
+
+  .mode-flag{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2);
+    padding:5px 10px; border-radius:6px; color:var(--gold-soft);
+    display:inline-flex; align-items:center; gap:6px; margin-top:14px;
+    cursor:pointer;
+  }
+  .mode-flag .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-soft);}
+
+  /* ===== Tabs ===== */
+  .tabs{
+    display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;
+    border-bottom:1px solid var(--line); padding-bottom:0;
+  }
+  .tab{
+    font-family:'Fraunces', serif; font-weight:600; font-size:15px;
+    padding:10px 18px; cursor:pointer; color:var(--ink-soft);
+    border-bottom:3px solid transparent; margin-bottom:-1px;
+    transition:all .15s ease;
+  }
+  .tab.active{color:var(--indigo); border-bottom-color:var(--gold);}
+  .tab:hover:not(.active){color:var(--ink);}
+
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ===== Cards ===== */
+  .grid{display:grid; gap:16px;}
+  .grid.cols-3{grid-template-columns:repeat(3, 1fr);}
+  @media (max-width:760px){ .grid.cols-3{grid-template-columns:1fr;} }
+
+  .card{
+    background:#FBF8EF; border:1px solid var(--line); border-radius:12px;
+    padding:20px; box-shadow:0 2px 0 rgba(31,42,36,0.03);
+  }
+  .card .label{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .card .value{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:26px;
+    margin-top:8px; color:var(--indigo);
+  }
+  .card.sage .value{color:var(--sage);}
+  .card.rust .value{color:var(--rust);}
+
+  .section-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:26px 0 12px;
+  }
+  .section-head h2{
+    font-family:'Fraunces', serif; font-size:20px; margin:0; color:var(--indigo);
+  }
+
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:13.5px;
+    background:var(--indigo); color:var(--paper); border:none;
+    padding:9px 16px; border-radius:8px; cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  .btn:hover{background:#1A3138;}
+  .btn:active{transform:scale(0.98);}
+  .btn.gold{background:var(--gold); color:#241a06;}
+  .btn.gold:hover{background:#96701f;}
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink-soft);}
+  .btn.ghost:hover{border-color:var(--indigo); color:var(--indigo);}
+  .btn.small{padding:5px 10px; font-size:12px; border-radius:6px;}
+
+  table{width:100%; border-collapse:collapse; background:#FBF8EF; border-radius:10px; overflow:hidden; border:1px solid var(--line);}
+  thead th{
+    text-align:left; font-family:'IBM Plex Mono', monospace; font-size:11px;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
+    padding:12px 14px; border-bottom:1px solid var(--line); background:var(--paper-dark);
+  }
+  tbody td{padding:11px 14px; border-bottom:1px solid #E4DCC2; font-size:13.5px;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#F6F1E1;}
+  td.num, th.num{text-align:right; font-family:'IBM Plex Mono', monospace;}
+
+  .badge{
+    display:inline-block; padding:3px 9px; border-radius:999px;
+    font-size:11px; font-family:'IBM Plex Mono', monospace; font-weight:600;
+  }
+  .badge.jalan{background:var(--sage-soft); color:var(--sage);}
+  .badge.lunas{background:#E4E9EC; color:var(--indigo); position:relative;}
+
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px;}
+  @media (max-width:600px){ .form-grid{grid-template-columns:1fr;} }
+  .form-grid label{font-size:12.5px; color:var(--ink-soft); display:block; margin-bottom:5px;}
+  .form-grid input, .form-grid select{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; background:#fff;
+  }
+  .form-grid input:focus, .form-grid select:focus{outline:2px solid var(--gold-soft); outline-offset:1px; border-color:var(--gold);}
+
+  .empty{
+    text-align:center; padding:36px 20px; color:var(--ink-soft);
+    font-family:'Fraunces', serif; font-style:italic; font-size:15px;
+  }
+
+  .settings-box{
+    background:#FBF8EF; border:1px dashed var(--line); border-radius:10px; padding:16px 18px; margin-bottom:20px;
+    display:none;
+  }
+  .settings-box.open{display:block;}
+  .settings-box input{width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-family:'IBM Plex Mono', monospace; font-size:12.5px; margin-top:8px;}
+  .settings-box .row{display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap;}
+  .settings-box small{color:var(--ink-soft); line-height:1.6; display:block;}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--indigo); color:var(--paper); padding:11px 20px; border-radius:9px;
+    font-size:13.5px; box-shadow:var(--shadow); opacity:0; transition:all .25s ease; pointer-events:none;
+    font-family:'IBM Plex Sans', sans-serif; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .login-box{
+    max-width:380px; margin:60px auto; background:#FBF8EF; border:1px solid var(--line);
+    border-radius:14px; padding:32px; text-align:center; box-shadow:var(--shadow);
+  }
+  .login-box h3{font-family:'Fraunces', serif; margin-top:0; color:var(--indigo);}
+  .login-box input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin:14px 0; font-size:14px;}
+
+  .footer-note{
+    text-align:center; margin-top:40px; font-size:12px; color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cover">
+    <div class="cover-top">
+      <div>
+        <div class="eyebrow">Koperasi Mandiri</div>
+        <h1>Simpan Pinjam</h1>
+        <p class="sub">Catatan simpanan, pinjaman, dan keanggotaan koperasi — tersambung ke Google Sheet sebagai buku induk.</p>
+      </div>
+      <div class="stamp"><div class="stamp-text">Sah &amp;<br>Tercatat<br>★ Koperasi ★</div></div>
+    </div>
+
+    <div class="mode-flag" id="modeFlag" title="Klik untuk atur sambungan Google Sheet">
+      <span class="dot"></span> <span id="modeFlagText">Mode Demo — data contoh</span>
+    </div>
+  </div>
+
+  <div class="settings-box" id="settingsBox">
+    <strong style="font-family:'Fraunces',serif; color:var(--indigo);">Sambungkan ke Google Sheet</strong>
+    <small>Tempel URL Web App dari Google Apps Script yang sudah di-deploy (lihat panduan di file <code>Code.gs</code> &amp; <code>PANDUAN.md</code> yang disertakan). Kosongkan untuk memakai data contoh.</small>
+    <input type="text" id="webAppUrl" placeholder="https://script.google.com/macros/s/XXXXXXXX/exec">
+    <div class="row">
+      <button class="btn small" onclick="saveWebAppUrl()">Simpan &amp; Sambungkan</button>
+      <button class="btn small ghost" onclick="clearWebAppUrl()">Kembali ke Mode Demo</button>
+    </div>
+  </div>
+
+  <!-- ================= GERBANG LOGIN ================= -->
+  <div id="authGate">
+    <div class="role-switch" id="roleSwitchLogin">
+      <button class="role-btn active" data-role="admin">Admin / Bendahara</button>
+      <button class="role-btn" data-role="anggota">Anggota</button>
+    </div>
+
+    <div class="login-box" id="adminLoginBox">
+      <h3>Masuk sebagai Admin / Bendahara</h3>
+      <input type="text" id="adminUsername" placeholder="Username" autocomplete="username">
+      <input type="password" id="adminPassword" placeholder="Password" autocomplete="current-password">
+      <button class="btn gold" style="width:100%;" onclick="loginAdmin()">Masuk</button>
+      <div style="margin-top:10px; font-size:12px; color:var(--ink-soft);">Demo: <b>admin</b> / <b>admin123</b></div>
+    </div>
+
+    <div class="login-box" id="anggotaLoginBox" style="display:none;">
+      <h3>Masuk sebagai Anggota</h3>
+      <input type="text" id="anggotaUsername" placeholder="Username" autocomplete="username">
+      <input type="password" id="anggotaPassword" placeholder="Password" autocomplete="current-password">
+      <button class="btn gold" style="width:100%;" onclick="loginAnggotaUser()">Masuk</button>
+      <div style="margin-top:10px; font-size:12px; color:var(--ink-soft);">Demo: <b>siti</b>/<b>siti123</b>, <b>budi</b>/<b>budi123</b>, <b>dewi</b>/<b>dewi123</b></div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN VIEW ================= -->
+  <div id="adminView" style="display:none;">
+    <div class="section-head">
+      <h2 id="adminNamaHeader">Admin</h2>
+      <button class="btn ghost small" onclick="logoutAdmin()">Keluar</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-panel="dashboard">Dashboard</div>
+      <div class="tab" data-panel="anggota">Data Anggota</div>
+      <div class="tab" data-panel="simpanan">Simpanan</div>
+      <div class="tab" data-panel="pinjaman">Pinjaman</div>
+    </div>
+
+    <div class="panel active" id="panel-dashboard">
+      <div class="grid cols-3">
+        <div class="card"><div class="label">Total Anggota</div><div class="value" id="statAnggota">0</div></div>
+        <div class="card sage"><div class="label">Total Simpanan</div><div class="value" id="statSimpanan">Rp 0</div></div>
+        <div class="card rust"><div class="label">Pinjaman Berjalan</div><div class="value" id="statPinjaman">Rp 0</div></div>
+      </div>
+      <div class="section-head"><h2>Aktivitas Terbaru</h2></div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th class="num">Jumlah</th></tr></thead>
+        <tbody id="aktivitasBody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="panel-anggota">
+      <div class="section-head"><h2>Data Anggota</h2><button class="btn gold" onclick="openForm('anggota')">+ Tambah Anggota</button></div>
+      <table>
+        <thead><tr><th>No. Anggota</th><th>Nama</th><th>Kontak</th><th>Bergabung</th></tr></thead>
+        <tbody id="anggotaBody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="panel-simpanan">
+      <div class="section-head"><h2>Simpanan</h2><button class="btn gold" onclick="openForm('simpanan')">+ Catat Simpanan</button></div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th class="num">Jumlah</th></tr></thead>
+        <tbody id="simpananBody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="panel-pinjaman">
+      <div class="section-head"><h2>Pinjaman</h2><button class="btn gold" onclick="openForm('pinjaman')">+ Ajukan Pinjaman</button></div>
+      <table>
+        <thead><tr><th>Anggota</th><th class="num">Pokok</th><th class="num">Bunga</th><th>Jangka</th><th class="num">Sisa</th><th>Status</th><th></th></tr></thead>
+        <tbody id="pinjamanBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= ANGGOTA VIEW ================= -->
+  <div id="anggotaView" style="display:none;">
+    <div id="anggotaDashboard">
+      <div class="section-head"><h2 id="anggotaNamaHeader">Anggota</h2><button class="btn ghost small" onclick="logoutAnggotaUser()">Keluar</button></div>
+      <div class="grid cols-3">
+        <div class="card sage"><div class="label">Total Simpanan Saya</div><div class="value" id="myTotalSimpanan">Rp 0</div></div>
+        <div class="card rust"><div class="label">Sisa Pinjaman</div><div class="value" id="myTotalPinjaman">Rp 0</div></div>
+        <div class="card"><div class="label">Status Pinjaman</div><div class="value" id="myStatusPinjaman" style="font-size:16px;">-</div></div>
+      </div>
+      <div class="section-head"><h2>Riwayat Simpanan Saya</h2></div>
+      <table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="num">Jumlah</th></tr></thead><tbody id="mySimpananBody"></tbody></table>
+      <div class="section-head"><h2>Pinjaman Saya</h2></div>
+      <table><thead><tr><th class="num">Pokok</th><th class="num">Bunga</th><th>Jangka</th><th class="num">Sisa</th><th>Status</th></tr></thead><tbody id="myPinjamanBody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="footer-note">Buku Besar Digital · Koperasi Mandiri</div>
+</div>
+
+<!-- ===== Modal Form (sederhana, pakai prompt-style overlay) ===== -->
+<div id="formOverlay" style="display:none; position:fixed; inset:0; background:rgba(22,32,28,0.45); z-index:40; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#FBF8EF; border-radius:14px; padding:26px; max-width:460px; width:100%; box-shadow:var(--shadow);">
+    <h3 id="formTitle" style="font-family:'Fraunces',serif; color:var(--indigo); margin-top:0;">Form</h3>
+    <div class="form-grid" id="formFields"></div>
+    <div style="display:flex; gap:10px; margin-top:18px; justify-content:flex-end;">
+      <button class="btn ghost" onclick="closeForm()">Batal</button>
+      <button class="btn gold" onclick="submitForm()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE & DEMO DATA ============ */
+let WEB_APP_URL = localStorage.getItem('koperasiWebAppUrl') || 'https://script.google.com/macros/s/AKfycbzUENojrsNgyOuoUk7RO7OO6nM9uBkKFrzAZQNrKJYeXnAmfD9XTG-WgGeBYqtypyjH/exec';
+let DEMO_MODE = !WEB_APP_URL;
+
+let data = { admin: [], anggota: [], simpanan: [], pinjaman: [] };
+
+const demoAdmin = [
+  {username:'admin', password:'admin123', nama:'Bendahara Koperasi'},
+];
+const demoAnggota = [
+  {id:'A001', nama:'Siti Rahmawati', kontak:'0812-1111-2222', bergabung:'2023-01-10', username:'siti', password:'siti123'},
+  {id:'A002', nama:'Budi Santoso', kontak:'0812-3333-4444', bergabung:'2023-03-22', username:'budi', password:'budi123'},
+  {id:'A003', nama:'Dewi Lestari', kontak:'0812-5555-6666', bergabung:'2024-02-15', username:'dewi', password:'dewi123'},
+];
+const demoSimpanan = [
+  {idAnggota:'A001', tanggal:'2026-07-01', jenis:'Pokok', jumlah:100000},
+  {idAnggota:'A001', tanggal:'2026-07-15', jenis:'Wajib', jumlah:50000},
+  {idAnggota:'A002', tanggal:'2026-07-05', jenis:'Pokok', jumlah:100000},
+  {idAnggota:'A002', tanggal:'2026-07-20', jenis:'Sukarela', jumlah:200000},
+  {idAnggota:'A003', tanggal:'2026-07-10', jenis:'Pokok', jumlah:100000},
+];
+const demoPinjaman = [
+  {idAnggota:'A002', tanggal:'2026-06-01', pokok:2000000, bunga:1.5, jangka:10, sisa:1400000, status:'Berjalan'},
+  {idAnggota:'A001', tanggal:'2026-03-01', pokok:1000000, bunga:1.5, jangka:6, sisa:0, status:'Lunas'},
+];
+
+function rupiah(n){ return 'Rp ' + Number(n||0).toLocaleString('id-ID'); }
+function namaAnggota(id){ const a = data.anggota.find(x=>x.id===id); return a? a.nama : id; }
+
+/* ============ INIT ============ */
+function loadDemoData(){
+  data.admin = demoAdmin.slice();
+  data.anggota = demoAnggota.slice();
+  data.simpanan = demoSimpanan.slice();
+  data.pinjaman = demoPinjaman.slice();
+}
+
+async function loadFromSheet(){
+  try{
+    const res = await fetch(WEB_APP_URL + '?action=getAll');
+    const json = await res.json();
+    data.admin = json.admin || [];
+    data.anggota = json.anggota || [];
+    data.simpanan = json.simpanan || [];
+    data.pinjaman = json.pinjaman || [];
+  }catch(err){
+    showToast('Gagal memuat data dari Google Sheet, memakai data contoh.');
+    DEMO_MODE = true;
+    loadDemoData();
+  }
+}
+
+async function init(){
+  document.getElementById('modeFlagText').textContent = DEMO_MODE ? 'Mode Demo — data contoh' : 'Tersambung ke Google Sheet';
+  document.getElementById('webAppUrl').value = WEB_APP_URL;
+  if(DEMO_MODE){ loadDemoData(); } else { await loadFromSheet(); }
+  renderAll();
+  showAuthGate();
+}
+
+function showAuthGate(){
+  currentAdminNama = null;
+  currentAnggotaId = null;
+  document.getElementById('authGate').style.display = 'block';
+  document.getElementById('adminView').style.display = 'none';
+  document.getElementById('anggotaView').style.display = 'none';
+}
+
+/* ============ SETTINGS ============ */
+document.getElementById('modeFlag').onclick = () => {
+  document.getElementById('settingsBox').classList.toggle('open');
+};
+function saveWebAppUrl(){
+  const url = document.getElementById('webAppUrl').value.trim();
+  if(!url){ showToast('Masukkan URL Web App terlebih dahulu.'); return; }
+  localStorage.setItem('koperasiWebAppUrl', url);
+  WEB_APP_URL = url; DEMO_MODE = false;
+  showToast('Tersambung. Memuat data...');
+  init();
+}
+function clearWebAppUrl(){
+  localStorage.removeItem('koperasiWebAppUrl');
+  WEB_APP_URL = ''; DEMO_MODE = true;
+  showToast('Kembali ke mode demo.');
+  init();
+}
+
+/* ============ GERBANG LOGIN ============ */
+let currentAdminNama = null;
+let currentAnggotaId = null;
+
+document.querySelectorAll('#roleSwitchLogin .role-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('#roleSwitchLogin .role-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const role = btn.dataset.role;
+    document.getElementById('adminLoginBox').style.display = role==='admin' ? 'block' : 'none';
+    document.getElementById('anggotaLoginBox').style.display = role==='anggota' ? 'block' : 'none';
+  };
+});
+
+function loginAdmin(){
+  const u = document.getElementById('adminUsername').value.trim();
+  const p = document.getElementById('adminPassword').value;
+  const found = data.admin.find(a => a.username === u && String(a.password) === p);
+  if(!found){ showToast('Username atau password admin salah.'); return; }
+  currentAdminNama = found.nama || found.username;
+  document.getElementById('adminUsername').value='';
+  document.getElementById('adminPassword').value='';
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('adminView').style.display='block';
+  document.getElementById('adminNamaHeader').textContent = 'Halo, ' + currentAdminNama;
+  renderAll();
+}
+function logoutAdmin(){ showAuthGate(); }
+
+function loginAnggotaUser(){
+  const u = document.getElementById('anggotaUsername').value.trim();
+  const p = document.getElementById('anggotaPassword').value;
+  const found = data.anggota.find(a => a.username === u && String(a.password) === p);
+  if(!found){ showToast('Username atau password salah.'); return; }
+  currentAnggotaId = found.id;
+  document.getElementById('anggotaUsername').value='';
+  document.getElementById('anggotaPassword').value='';
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('anggotaView').style.display='block';
+  renderAnggotaDashboard(found);
+}
+function logoutAnggotaUser(){ showAuthGate(); }
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.panel).classList.add('active');
+  };
+});
+
+/* ============ RENDER ============ */
+function renderAll(){
+  renderDashboard();
+  renderAnggota();
+  renderSimpanan();
+  renderPinjaman();
+}
+
+function renderDashboard(){
+  document.getElementById('statAnggota').textContent = data.anggota.length;
+  const totalSimpanan = data.simpanan.reduce((s,x)=>s+Number(x.jumlah),0);
+  document.getElementById('statSimpanan').textContent = rupiah(totalSimpanan);
+  const totalPinjamanBerjalan = data.pinjaman.filter(p=>p.status==='Berjalan').reduce((s,x)=>s+Number(x.sisa),0);
+  document.getElementById('statPinjaman').textContent = rupiah(totalPinjamanBerjalan);
+
+  const rows = data.simpanan.slice(-6).reverse().map(s=>`
+    <tr><td>${s.tanggal}</td><td>${namaAnggota(s.idAnggota)}</td><td>${s.jenis}</td><td class="num">${rupiah(s.jumlah)}</td></tr>
+  `).join('');
+  document.getElementById('aktivitasBody').innerHTML = rows || `<tr><td colspan="4" class="empty">Belum ada aktivitas</td></tr>`;
+}
+
+function renderAnggota(){
+  const rows = data.anggota.map(a=>`
+    <tr><td>${a.id}</td><td>${a.nama}</td><td>${a.kontak}</td><td>${a.bergabung}</td></tr>
+  `).join('');
+  document.getElementById('anggotaBody').innerHTML = rows || `<tr><td colspan="4" class="empty">Belum ada anggota tercatat</td></tr>`;
+}
+
+function renderSimpanan(){
+  const rows = data.simpanan.slice().reverse().map(s=>`
+    <tr><td>${s.tanggal}</td><td>${namaAnggota(s.idAnggota)}</td><td>${s.jenis}</td><td class="num">${rupiah(s.jumlah)}</td></tr>
+  `).join('');
+  document.getElementById('simpananBody').innerHTML = rows || `<tr><td colspan="4" class="empty">Belum ada simpanan tercatat</td></tr>`;
+}
+
+function renderPinjaman(){
+  const rows = data.pinjaman.map((p,i)=>`
+    <tr>
+      <td>${namaAnggota(p.idAnggota)}</td>
+      <td class="num">${rupiah(p.pokok)}</td>
+      <td class="num">${p.bunga}%</td>
+      <td>${p.jangka} bln</td>
+      <td class="num">${rupiah(p.sisa)}</td>
+      <td><span class="badge ${p.status==='Lunas'?'lunas':'jalan'}">${p.status}</span></td>
+      <td>${p.status==='Berjalan' ? `<button class="btn small ghost" onclick="catatAngsuran(${i})">+ Angsuran</button>` : ''}</td>
+    </tr>
+  `).join('');
+  document.getElementById('pinjamanBody').innerHTML = rows || `<tr><td colspan="7" class="empty">Belum ada pinjaman tercatat</td></tr>`;
+}
+
+/* ============ DASHBOARD ANGGOTA ============ */
+function renderAnggotaDashboard(a){
+  const id = a.id;
+  document.getElementById('anggotaNamaHeader').textContent = 'Halo, ' + a.nama;
+
+  const mySimpanan = data.simpanan.filter(s=>s.idAnggota===id);
+  const myPinjaman = data.pinjaman.filter(p=>p.idAnggota===id);
+  const totalS = mySimpanan.reduce((s,x)=>s+Number(x.jumlah),0);
+  const totalP = myPinjaman.filter(p=>p.status==='Berjalan').reduce((s,x)=>s+Number(x.sisa),0);
+
+  document.getElementById('myTotalSimpanan').textContent = rupiah(totalS);
+  document.getElementById('myTotalPinjaman').textContent = rupiah(totalP);
+  document.getElementById('myStatusPinjaman').textContent = myPinjaman.length ? (myPinjaman.some(p=>p.status==='Berjalan')?'Sedang Berjalan':'Lunas') : 'Tidak ada pinjaman';
+
+  document.getElementById('mySimpananBody').innerHTML = mySimpanan.map(s=>`
+    <tr><td>${s.tanggal}</td><td>${s.jenis}</td><td class="num">${rupiah(s.jumlah)}</td></tr>
+  `).join('') || `<tr><td colspan="3" class="empty">Belum ada simpanan</td></tr>`;
+
+  document.getElementById('myPinjamanBody').innerHTML = myPinjaman.map(p=>`
+    <tr><td class="num">${rupiah(p.pokok)}</td><td class="num">${p.bunga}%</td><td>${p.jangka} bln</td><td class="num">${rupiah(p.sisa)}</td><td><span class="badge ${p.status==='Lunas'?'lunas':'jalan'}">${p.status}</span></td></tr>
+  `).join('') || `<tr><td colspan="5" class="empty">Belum ada pinjaman</td></tr>`;
+}
+/* ============ FORMS (tambah data) ============ */
+let currentFormType = '';
+const formSchemas = {
+  anggota: {
+    title:'Tambah Anggota',
+    fields:[
+      {key:'id', label:'No. Anggota', type:'text', placeholder:'A004'},
+      {key:'nama', label:'Nama Lengkap', type:'text'},
+      {key:'kontak', label:'No. Kontak', type:'text'},
+      {key:'bergabung', label:'Tanggal Bergabung', type:'date'},
+      {key:'username', label:'Username Login', type:'text', placeholder:'mis. siti'},
+      {key:'password', label:'Password Login', type:'text', placeholder:'mis. siti123'},
+    ]
+  },
+  simpanan: {
+    title:'Catat Simpanan',
+    fields:[
+      {key:'idAnggota', label:'Anggota', type:'select', optionsFrom:'anggota'},
+      {key:'tanggal', label:'Tanggal', type:'date'},
+      {key:'jenis', label:'Jenis Simpanan', type:'select', options:['Pokok','Wajib','Sukarela']},
+      {key:'jumlah', label:'Jumlah (Rp)', type:'number'},
+    ]
+  },
+  pinjaman: {
+    title:'Ajukan Pinjaman',
+    fields:[
+      {key:'idAnggota', label:'Anggota', type:'select', optionsFrom:'anggota'},
+      {key:'tanggal', label:'Tanggal Pengajuan', type:'date'},
+      {key:'pokok', label:'Jumlah Pokok (Rp)', type:'number'},
+      {key:'bunga', label:'Bunga (%/bulan)', type:'number'},
+      {key:'jangka', label:'Jangka Waktu (bulan)', type:'number'},
+    ]
+  }
+};
+
+function openForm(type){
+  currentFormType = type;
+  const schema = formSchemas[type];
+  document.getElementById('formTitle').textContent = schema.title;
+  const fieldsHtml = schema.fields.map(f=>{
+    if(f.type==='select'){
+      let opts = f.options || (f.optionsFrom ? data[f.optionsFrom].map(x=>x.id) : []);
+      return `<div><label>${f.label}</label><select id="ff_${f.key}">${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></div>`;
+    }
+    return `<div><label>${f.label}</label><input id="ff_${f.key}" type="${f.type}" placeholder="${f.placeholder||''}"></div>`;
+  }).join('');
+  document.getElementById('formFields').innerHTML = fieldsHtml;
+  document.getElementById('formOverlay').style.display='flex';
+}
+function closeForm(){ document.getElementById('formOverlay').style.display='none'; }
+
+async function submitForm(){
+  const schema = formSchemas[currentFormType];
+  const record = {};
+  schema.fields.forEach(f=>{ record[f.key] = document.getElementById('ff_'+f.key).value; });
+
+  if(currentFormType==='anggota'){
+    if(!record.id || !record.nama){ showToast('No. Anggota dan Nama wajib diisi.'); return; }
+    if(!record.username || !record.password){ showToast('Username dan password login wajib diisi.'); return; }
+    data.anggota.push(record);
+  } else if(currentFormType==='simpanan'){
+    record.jumlah = Number(record.jumlah)||0;
+    data.simpanan.push(record);
+  } else if(currentFormType==='pinjaman'){
+    record.pokok = Number(record.pokok)||0;
+    record.bunga = Number(record.bunga)||0;
+    record.jangka = Number(record.jangka)||0;
+    record.sisa = record.pokok;
+    record.status = 'Berjalan';
+    data.pinjaman.push(record);
+  }
+
+  if(!DEMO_MODE){
+    try{
+      await fetch(WEB_APP_URL, { method:'POST', body: JSON.stringify({action:'add'+capitalize(currentFormType), record}) });
+    }catch(err){ showToast('Data tersimpan lokal, gagal mengirim ke Google Sheet.'); }
+  }
+
+  closeForm();
+  renderAll();
+  showToast('Data berhasil disimpan.');
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function catatAngsuran(index){
+  const p = data.pinjaman[index];
+  const jumlah = prompt('Jumlah angsuran untuk ' + namaAnggota(p.idAnggota) + ' (sisa: ' + rupiah(p.sisa) + '):');
+  if(jumlah===null) return;
+  const nominal = Number(jumlah);
+  if(!nominal || nominal<=0){ showToast('Jumlah tidak valid.'); return; }
+  p.sisa = Math.max(0, p.sisa - nominal);
+  if(p.sisa===0){ p.status='Lunas'; }
+  renderAll();
+  showToast('Angsuran tercatat. Sisa pinjaman: ' + rupiah(p.sisa));
+}
+
+/* ============ TOAST ============ */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+init();
+</script>
+</body>
+</html>
